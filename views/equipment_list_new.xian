@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{title}} - FERMS</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="/css/adminlte-custom.css" rel="stylesheet">
+  <style>
+    body { background: #f4f6f9; }
+    .sidebar { position: fixed; left: 0; top: 0; width: 260px; height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding-top: 70px; overflow-y: auto; z-index: 1000; }
+    .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 20px; border-left: 3px solid transparent; transition: all 0.3s; }
+    .sidebar .nav-link:hover { background: rgba(255,255,255,0.1); border-left-color: white; color: white; }
+    .sidebar .nav-link.active { background: rgba(255,255,255,0.2); border-left-color: white; color: white; font-weight: 600; }
+    .main-content { margin-left: 260px; padding-top: 70px; padding: 20px; }
+    .navbar-top { position: fixed; top: 0; left: 0; right: 0; height: 70px; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); z-index: 1001; }
+    .navbar-brand { font-weight: 700; color: #667eea !important; font-size: 20px; }
+    .card { border: none; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: transform 0.2s, box-shadow 0.2s; margin-bottom: 20px; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+    .border-left-primary { border-left: 4px solid #667eea !important; }
+    .border-left-success { border-left: 4px solid #28a745 !important; }
+    .border-left-info { border-left: 4px solid #17a2b8 !important; }
+    .border-left-warning { border-left: 4px solid #ffc107 !important; }
+    .stat-card .card-body { padding: 20px; }
+    .stat-card .stat-value { font-size: 28px; font-weight: 700; color: #667eea; }
+    .stat-card .stat-label { font-size: 13px; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px; }
+    .equipment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+    .equipment-card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all 0.3s; }
+    .equipment-card:hover { transform: translateY(-4px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
+    .equipment-image { width: 100%; height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 48px; }
+    .equipment-body { padding: 16px; }
+    .equipment-name { font-weight: 600; font-size: 16px; margin-bottom: 8px; color: #333; }
+    .equipment-type { font-size: 13px; color: #6c757d; margin-bottom: 4px; }
+    .equipment-owner { font-size: 12px; color: #999; margin-bottom: 12px; }
+    .equipment-price { font-size: 18px; font-weight: 700; color: #667eea; margin-bottom: 12px; }
+    .badge-available { background: #28a745; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge-unavailable { background: #dc3545; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .filter-card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    .filter-card .form-label { font-weight: 600; font-size: 13px; color: #667eea; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .form-control { border: 1px solid #ddd; border-radius: 6px; padding: 10px 12px; font-size: 14px; }
+    .form-control:focus { border-color: #667eea; box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25); }
+    .btn-primary { background: #667eea; border: none; border-radius: 6px; font-weight: 600; padding: 10px 20px; }
+    .btn-primary:hover { background: #5568d3; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3); }
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; height: auto; padding-top: 0; position: relative; }
+      .main-content { margin-left: 0; padding-top: 80px; }
+      .navbar-top { left: 0; }
+      .equipment-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar-top navbar navbar-expand-lg navbar-light">
+    <div class="container-fluid" style="margin-left: 260px;">
+      <a class="navbar-brand" href="/"><i class="fas fa-leaf"></i> FERMS</a>
+      <div class="ms-auto">
+        <div class="dropdown">
+          <button class="btn btn-light dropdown-toggle" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-user-circle"></i> Account
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+            <li><a class="dropdown-item" href="/dashboard">Dashboard</a></li>
+            <li><a class="dropdown-item" href="/settings">Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div style="padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+      <h5 style="margin: 0; font-weight: 700;">Equipment Listing</h5>
+    </div>
+    <div class="nav flex-column">
+      <a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/equipment-listing" class="nav-link active"><i class="fas fa-tools"></i> Equipment Listing</a>
+      <a href="/rental-booking" class="nav-link"><i class="fas fa-calendar-check"></i> Rental Booking</a>
+      <!-- Monitoring button removed -->
+      <!-- Reports button removed -->
+      <a href="/settings" class="nav-link"><i class="fas fa-cog"></i> Settings</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="row">
+      <div class="col-md-12">
+        <h2 style="margin-bottom: 20px; color: #333; font-weight: 700;">
+          <i class="fas fa-tools" style="color: #667eea; margin-right: 10px;"></i>Equipment Listing
+        </h2>
+
+        <!-- Filter Card -->
+        <div class="filter-card">
+          <div class="row">
+            <div class="col-md-4">
+              <label class="form-label">Equipment Type</label>
+              <select id="typeFilter" class="form-control">
+                <option value="">All Types</option>
+                <option value="Tractor">Tractor</option>
+                <option value="Harvester">Harvester</option>
+                <option value="Pump">Pump</option>
+                <option value="Generator">Generator</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Availability</label>
+              <select id="availabilityFilter" class="form-control">
+                <option value="">All Items</option>
+                <option value="available">Available Only</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Price Range</label>
+              <select id="priceFilter" class="form-control">
+                <option value="">All Prices</option>
+                <option value="0-500">₱0 - ₱500</option>
+                <option value="500-1000">₱500 - ₱1000</option>
+                <option value="1000-5000">₱1000 - ₱5000</option>
+                <option value="5000+">₱5000+</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mt-3">
+            <div class="col-12">
+              <button class="btn btn-primary" id="resetFilters"><i class="fas fa-redo"></i> Reset Filters</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row">
+          <div class="col-md-3">
+            <div class="card border-left-primary stat-card">
+              <div class="card-body">
+                <div class="stat-value" id="totalEquipment">0</div>
+                <div class="stat-label">Total Equipment</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-left-success stat-card">
+              <div class="card-body">
+                <div class="stat-value" id="availableEquipment">0</div>
+                <div class="stat-label">Available</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-left-warning stat-card">
+              <div class="card-body">
+                <div class="stat-value" id="rentedEquipment">0</div>
+                <div class="stat-label">Currently Rented</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-left-info stat-card">
+              <div class="card-body">
+                <div class="stat-value" id="maintenanceEquipment">0</div>
+                <div class="stat-label">In Maintenance</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Equipment Grid -->
+        <div style="margin-top: 30px;">
+          <h5 style="color: #333; font-weight: 700; margin-bottom: 20px;">
+            Available Equipment <span id="equipmentCount" style="color: #667eea;">(Loading...)</span>
+          </h5>
+          <div id="equipGrid" class="equipment-grid">
+            <div style="text-align: center; padding: 40px; color: #999;">
+              <i class="fas fa-spinner fa-spin" style="font-size: 32px;"></i> Loading equipment...
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let allEquipment = [];
+
+    async function loadEquipment() {
+      try {
+        const res = await fetch('/api/equipment');
+        if (!res.ok) throw new Error('Failed to fetch equipment');
+        allEquipment = await res.json();
+        updateStats();
+        renderEquipment(allEquipment);
+      } catch (err) {
+        console.error('Error loading equipment:', err);
+        document.getElementById('equipGrid').innerHTML = '<div style="text-align: center; padding: 40px; color: #dc3545;"><i class="fas fa-exclamation-circle"></i> Failed to load equipment</div>';
+      }
+    }
+
+    function updateStats() {
+      const total = allEquipment.length;
+      const available = allEquipment.filter(e => e.status === 'available').length;
+      const rented = allEquipment.filter(e => e.status === 'rented').length;
+      const maintenance = allEquipment.filter(e => e.status === 'maintenance').length;
+
+      document.getElementById('totalEquipment').textContent = total;
+      document.getElementById('availableEquipment').textContent = available;
+      document.getElementById('rentedEquipment').textContent = rented;
+      document.getElementById('maintenanceEquipment').textContent = maintenance;
+    }
+
+    function renderEquipment(equipment) {
+      const grid = document.getElementById('equipGrid');
+      
+      if (equipment.length === 0) {
+        grid.innerHTML = '<div style="text-align: center; padding: 40px; grid-column: 1/-1; color: #999;"><i class="fas fa-inbox"></i> No equipment found matching your filters</div>';
+        document.getElementById('equipmentCount').textContent = `(0 items)`;
+        return;
+      }
+
+      grid.innerHTML = equipment.map(e => `
+        <div class="equipment-card">
+          <div class="equipment-image">
+            <i class="fas fa-tools"></i>
+          </div>
+          <div class="equipment-body">
+            <div class="equipment-name">${e.name}</div>
+            <div class="equipment-type">${e.type || 'Equipment'}</div>
+            <div class="equipment-owner">Owner: ${e.ownerName || 'N/A'}</div>
+            <div class="equipment-price">₱${Number(e.pricePerDay || 0).toFixed(2)}/day</div>
+            <div>
+              ${e.status === 'available' ? '<span class="badge-available"><i class="fas fa-check-circle"></i> Available</span>' : '<span class="badge-unavailable"><i class="fas fa-times-circle"></i> Unavailable</span>'}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('equipmentCount').textContent = `(${equipment.length} items)`;
+    }
+
+    function applyFilters() {
+      const typeFilter = document.getElementById('typeFilter').value;
+      const availabilityFilter = document.getElementById('availabilityFilter').value;
+      const priceFilter = document.getElementById('priceFilter').value;
+
+      let filtered = allEquipment;
+
+      if (typeFilter) {
+        filtered = filtered.filter(e => e.type === typeFilter);
+      }
+
+      if (availabilityFilter === 'available') {
+        filtered = filtered.filter(e => e.status === 'available');
+      }
+
+      if (priceFilter) {
+        filtered = filtered.filter(e => {
+          const price = Number(e.pricePerDay || 0);
+          if (priceFilter === '0-500') return price >= 0 && price <= 500;
+          if (priceFilter === '500-1000') return price > 500 && price <= 1000;
+          if (priceFilter === '1000-5000') return price > 1000 && price <= 5000;
+          if (priceFilter === '5000+') return price > 5000;
+          return true;
+        });
+      }
+
+      renderEquipment(filtered);
+    }
+
+    // Event Listeners
+    document.getElementById('typeFilter').addEventListener('change', applyFilters);
+    document.getElementById('availabilityFilter').addEventListener('change', applyFilters);
+    document.getElementById('priceFilter').addEventListener('change', applyFilters);
+    document.getElementById('resetFilters').addEventListener('click', () => {
+      document.getElementById('typeFilter').value = '';
+      document.getElementById('availabilityFilter').value = '';
+      document.getElementById('priceFilter').value = '';
+      renderEquipment(allEquipment);
+    });
+
+    // Initial load
+    loadEquipment();
+
+    // Refresh every 10 seconds
+    setInterval(loadEquipment, 10000);
+  </script>
+</body>
+</html>

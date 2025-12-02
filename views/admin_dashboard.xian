@@ -1,0 +1,159 @@
+{{> head}}
+<body class="bg-gray-50 font-sans min-h-screen">
+  <div class="container mx-auto px-4 py-8">
+    <div class="flex">
+      <aside class="w-64 bg-gray-900 text-gray-100 rounded-lg p-4 mr-6 hidden md:block">
+        <div class="text-2xl font-bold mb-6">FERMS Admin</div>
+        <nav class="space-y-2 text-sm">
+          <a href="/admin/dashboard" class="flex items-center px-2 py-2 bg-gray-800 rounded"><span class="ml-2">Dashboard</span></a>
+          <a href="/admin/manage-equipment" class="flex items-center px-2 py-2 rounded hover:bg-gray-800">Manage Equipment</a>
+          <a href="/admin/manage-bookings" class="flex items-center px-2 py-2 rounded hover:bg-gray-800">Bookings</a>
+          <a href="/admin/users" class="flex items-center px-2 py-2 rounded hover:bg-gray-800">Users</a>
+          <a href="/admin/reports" class="flex items-center px-2 py-2 rounded hover:bg-gray-800">Reports</a>
+          <a href="/admin/settings" class="flex items-center px-2 py-2 rounded hover:bg-gray-800">Settings</a>
+        </nav>
+      </aside>
+
+      <main class="flex-1">
+        <header class="flex items-center justify-between mb-6">
+          <h1 class="text-2xl font-bold">Admin Dashboard</h1>
+          <div>
+            <a href="/logout" class="text-red-600 font-medium">Logout</a>
+          </div>
+        </header>
+
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="bg-white rounded-lg shadow p-4">
+            <div class="text-sm text-gray-500">Total Equipment</div>
+            <div id="adminTotalEquipment" class="text-3xl font-bold">—</div>
+          </div>
+          <div class="bg-white rounded-lg shadow p-4">
+            <div class="text-sm text-gray-500">Active Bookings</div>
+            <div id="adminActiveBookings" class="text-3xl font-bold">—</div>
+          </div>
+          <div class="bg-white rounded-lg shadow p-4">
+            <div class="text-sm text-gray-500">Users</div>
+            <div id="adminUsers" class="text-3xl font-bold">—</div>
+          </div>
+          <div class="bg-white rounded-lg shadow p-4">
+            <div class="text-sm text-gray-500">Maintenance Due</div>
+            <div id="adminMaintenance" class="text-3xl font-bold">—</div>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-lg shadow p-6">
+            <h2 class="font-semibold mb-4">Equipment Overview</h2>
+            <div id="adminEquipmentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="text-gray-500">Loading…</div>
+            </div>
+          </div>
+
+          <aside class="bg-white rounded-lg shadow p-6">
+            <h2 class="font-semibold mb-4">Quick Actions</h2>
+            <div class="space-y-3">
+                  <button id="btnAddEquipment" class="w-full bg-green-600 text-white text-center py-2 rounded">Add Equipment</button>
+                  <button id="btnCreateBooking" class="w-full bg-blue-600 text-white text-center py-2 rounded">Create Booking</button>
+                  <button id="btnExportReport" class="w-full bg-gray-200 text-center py-2 rounded">Export Report</button>
+            </div>
+          </aside>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    async function loadAdminEquipment() {
+      try {
+        const res = await fetch('/api/equipment');
+        const list = await res.json();
+        document.getElementById('adminTotalEquipment').innerText = list.length || 0;
+        const grid = document.getElementById('adminEquipmentGrid');
+        grid.innerHTML = '';
+        list.slice(0,9).forEach(e=>{
+          const node = document.createElement('div');
+          node.className = 'border rounded p-3';
+          node.innerHTML = `<div class="font-medium">${e.name}</div><div class="text-xs text-gray-500">${e.type||''}</div><div class="mt-2 font-semibold">₱${Number(e.pricePerDay||0).toFixed(2)}</div>`;
+          grid.appendChild(node);
+        });
+      } catch(e){ console.error(e); }
+    }
+    loadAdminEquipment();
+    // Quick Actions
+    const showModal = (id) => document.getElementById(id).classList.remove('hidden');
+    const hideModal = (id) => document.getElementById(id).classList.add('hidden');
+
+    document.getElementById('btnAddEquipment').addEventListener('click', ()=> showModal('modalAddEquipment'));
+    document.getElementById('btnCreateBooking').addEventListener('click', ()=> showModal('modalCreateBooking'));
+    document.getElementById('btnExportReport').addEventListener('click', async ()=> {
+      // trigger download
+      window.location = '/admin/export/report';
+    });
+
+    // Add Equipment form
+    document.getElementById('formAddEquipment').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = Object.fromEntries(fd.entries());
+      // coerce numeric fields
+      if (payload.pricePerDay) payload.pricePerDay = Number(payload.pricePerDay);
+      try {
+        const res = await fetch('/admin/api/equipment', { method: 'POST', credentials: 'same-origin', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+        if (res.ok) { hideModal('modalAddEquipment'); await loadAdminEquipment(); } else {
+          const err = await res.json().catch(()=>({}));
+          alert('Failed to add equipment' + (err.error?': '+err.error:''));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Network error while adding equipment');
+      }
+    });
+
+    // Create Booking form (uses existing /api/bookings)
+    document.getElementById('formCreateBooking').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = Object.fromEntries(fd.entries());
+      const res = await fetch('/api/bookings', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      if (res.ok) { hideModal('modalCreateBooking'); loadAdminEquipment(); } else alert('Failed to create booking');
+    });
+  </script>
+
+  <!-- Modal: Add Equipment -->
+  <div id="modalAddEquipment" class="fixed inset-0 bg-black bg-opacity-30 hidden items-center justify-center">
+    <div class="bg-white p-6 rounded w-96">
+      <h3 class="font-semibold mb-3">Add Equipment</h3>
+      <form id="formAddEquipment" class="space-y-2">
+        <input name="name" placeholder="Name" class="w-full p-2 border rounded" required />
+        <input name="type" placeholder="Type" class="w-full p-2 border rounded" />
+        <input name="owner" placeholder="Owner" class="w-full p-2 border rounded" />
+        <input name="location" placeholder="Location" class="w-full p-2 border rounded" />
+        <input name="pricePerDay" placeholder="Price per day" class="w-full p-2 border rounded" />
+        <input name="imageUrl" placeholder="Image URL" class="w-full p-2 border rounded" />
+        <div class="flex justify-end space-x-2 mt-2">
+          <button type="button" onclick="document.getElementById('modalAddEquipment').classList.add('hidden')" class="px-3 py-1 border rounded">Cancel</button>
+          <button type="submit" class="px-3 py-1 bg-green-600 text-white rounded">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Create Booking -->
+  <div id="modalCreateBooking" class="fixed inset-0 bg-black bg-opacity-30 hidden items-center justify-center">
+    <div class="bg-white p-6 rounded w-96">
+      <h3 class="font-semibold mb-3">Create Booking</h3>
+      <form id="formCreateBooking" class="space-y-2">
+        <input name="equipmentId" placeholder="Equipment ID" class="w-full p-2 border rounded" required />
+        <input name="renterName" placeholder="Renter Name" class="w-full p-2 border rounded" />
+        <input name="startDate" type="date" class="w-full p-2 border rounded" />
+        <input name="endDate" type="date" class="w-full p-2 border rounded" />
+        <div class="flex justify-end space-x-2 mt-2">
+          <button type="button" onclick="document.getElementById('modalCreateBooking').classList.add('hidden')" class="px-3 py-1 border rounded">Cancel</button>
+          <button type="submit" class="px-3 py-1 bg-blue-600 text-white rounded">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<%- include('partials/footer') %>

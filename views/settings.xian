@@ -1,0 +1,72 @@
+{{> head}}
+<body class="bg-gray-50" id="pageBody">
+  <style>
+    /* lightweight dark-mode overrides */
+    .dark-mode { background: #0b1220 !important; color: #e6eef8 !important; }
+    .dark-mode .bg-white { background: #0f1724 !important; }
+    .dark-mode .text-gray-500 { color: #9aa6b2 !important; }
+    .dark-mode .border { border-color: rgba(255,255,255,0.06) !important; }
+  </style>
+  <div class="container mx-auto p-6">
+    <h1 class="text-2xl font-bold mb-4">Settings</h1>
+    <div class="bg-white p-4 rounded shadow">
+      <h2 class="font-semibold mb-2">Appearance</h2>
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="font-medium">Theme</div>
+          <div class="text-sm text-gray-500">Switch between Light and Dark modes</div>
+        </div>
+        <div>
+          <label for="themeToggle" class="flex items-center cursor-pointer">
+            <div class="relative">
+              <input id="themeToggle" type="checkbox" class="sr-only" />
+              <div class="w-14 h-8 bg-gray-300 rounded-full shadow-inner"></div>
+              <div class="dot absolute w-6 h-6 bg-white rounded-full shadow left-1 top-1 transition"></div>
+            </div>
+            <div id="themeLabel" class="ml-3 text-sm">Light</div>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Theme toggle: use session via API and localStorage fallback
+    const body = document.getElementById('pageBody');
+    const toggle = document.getElementById('themeToggle');
+    const label = document.getElementById('themeLabel');
+
+    // initial theme: prefer session-rendered value, then localStorage
+    const serverTheme = '{{theme}}';
+    const local = localStorage.getItem('ferms:theme');
+    const initial = (serverTheme && serverTheme !== '') ? serverTheme : (local || 'light');
+
+    function applyTheme(t) {
+      if (t === 'dark') {
+        body.classList.add('dark-mode');
+        toggle.checked = true;
+        label.innerText = 'Dark';
+        document.querySelector('.dot')?.classList.add('translate-x-6');
+      } else {
+        body.classList.remove('dark-mode');
+        toggle.checked = false;
+        label.innerText = 'Light';
+        document.querySelector('.dot')?.classList.remove('translate-x-6');
+      }
+    }
+
+    applyTheme(initial);
+
+    toggle.addEventListener('change', async () => {
+      const newTheme = toggle.checked ? 'dark' : 'light';
+      applyTheme(newTheme);
+      // persist locally
+      try { localStorage.setItem('ferms:theme', newTheme); } catch(e){}
+      // persist to session on server
+      try {
+        await fetch('/api/user/theme', { method: 'POST', credentials: 'same-origin', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ theme: newTheme }) });
+      } catch (e) { console.warn('Failed to persist theme on server', e); }
+    });
+  </script>
+
+{{> footer }}

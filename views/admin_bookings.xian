@@ -1,0 +1,64 @@
+{{> head}}
+<body class="bg-gray-50">
+  <div class="container mx-auto p-6">
+    <h1 class="text-2xl font-bold mb-4">Manage Bookings</h1>
+    <div id="adminBookings" class="space-y-2">Loading…</div>
+  </div>
+  <script>
+    let lastCount = 0;
+    async function load(){
+      try {
+        const res = await fetch('/api/bookings', { credentials: 'same-origin' });
+        const data = await res.json();
+        const el = document.getElementById('adminBookings');
+        el.innerHTML='';
+        if(!data || data.length===0) { el.innerHTML = '<div class="text-gray-500">No bookings found</div>'; lastCount = 0; return; }
+
+        // notify if new bookings arrived
+        if (data.length > lastCount && lastCount !== 0) {
+          const diff = data.length - lastCount;
+          const n = document.createElement('div');
+          n.className = 'p-2 bg-green-100 text-green-800 rounded mb-2';
+          n.innerText = `${diff} new booking(s) received`;
+          el.appendChild(n);
+        }
+
+        lastCount = data.length;
+
+        data.forEach(b=>{
+          const d = document.createElement('div');
+          d.className='p-3 border rounded flex items-center justify-between';
+          const equipmentLabel = b.equipmentName ? `${b.equipmentName}` : `Equipment ID: ${b.equipmentId}`;
+          d.innerHTML = `<div><div class="font-medium">${b.renterName||'Renter'}</div><div class="text-xs text-gray-500">${equipmentLabel} • ${b.startDate} → ${b.endDate}</div><div class="text-xs text-gray-600 mt-1">Status: <span id="status-${b.id}">${b.status}</span></div></div>`;
+          const actions = document.createElement('div');
+          actions.className = 'space-x-2';
+          if (b.status === 'booked' || b.status === 'pending') {
+            const btn = document.createElement('button');
+            btn.className = 'px-3 py-1 bg-green-600 text-white rounded';
+            btn.innerText = 'Approve';
+            btn.onclick = async () => {
+              btn.disabled = true;
+              const r = await fetch(`/admin/api/bookings/${b.id}/approve`, { method: 'POST', credentials: 'same-origin' });
+              if (r.ok) {
+                const updated = await r.json();
+                document.getElementById(`status-${b.id}`).innerText = updated.status;
+              } else {
+                alert('Failed to approve');
+              }
+              btn.disabled = false;
+            };
+            actions.appendChild(btn);
+          }
+          d.appendChild(actions);
+          el.appendChild(d);
+        });
+      } catch (err) {
+        console.error('Failed to load bookings', err);
+      }
+    }
+
+    load();
+    // Poll every 5 seconds for new bookings so admin sees updates when users book
+    setInterval(load, 5000);
+  </script>
+{{> footer }}

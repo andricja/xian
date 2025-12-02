@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to FERMS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/adminlte-custom.css">
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-white" href="/">FERMS</a>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-light" id="showLoginModal" type="button">Login</button>
+      </div>
+    </div>
+  </nav>
+  <section class="container py-5" id="landingContent">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <h1 class="display-4 fw-bold mb-3">Farm Equipment Rental Management System</h1>
+        <p class="lead mb-4">FERMS is a modern platform for managing farm equipment rentals, bookings, and monitoring. Designed for cooperatives, farmers, and admins to streamline equipment usage, track bookings, and generate reports with ease.</p>
+        <ul class="list-unstyled mb-4">
+          <li><i class="fas fa-check-circle text-success me-2"></i>Online equipment catalog & booking</li>
+          <li><i class="fas fa-check-circle text-success me-2"></i>Admin dashboard with analytics</li>
+          <li><i class="fas fa-check-circle text-success me-2"></i>User profile & booking management</li>
+          <li><i class="fas fa-check-circle text-success me-2"></i>Secure, role-based access</li>
+        </ul>
+        <button class="btn btn-primary btn-lg me-2" id="getStartedBtn">Get Started</button>
+        <!-- Create Account button removed -->
+      </div>
+      <div class="col-md-6 text-center">
+        <img src="/uploads/farmimg.jpg" alt="Farm Equipment Rental System" class="img-fluid rounded shadow mb-3" style="max-width: 80%; min-height:220px; background:#f3f4f6; object-fit:cover;">
+        <div class="text-muted small">Smart, simple, and secure equipment rental for your farm or cooperative.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Login Modal -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Login to FERMS</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form method="POST" action="/login">
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control" placeholder="Enter your email" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Login</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div class="modal fade" id="registerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Create Account</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form method="POST" action="/register">
+            <div class="mb-3">
+              <label class="form-label">Name</label>
+              <input type="text" name="name" class="form-control" placeholder="Full name" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control" placeholder="Email address" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              <input type="password" name="password" class="form-control" placeholder="Password" required>
+            </div>
+            <button type="submit" class="btn btn-success w-100">Register</button>
+          </form>
+          <div class="mt-3 text-center">
+            <a href="#" id="showLoginFromRegister" class="text-decoration-none">Already have an account? Login</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="bg-primary text-white text-center py-3 mt-5">
+    &copy; 2025 FERMS - Farm Equipment Rental Management System
+  </footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Modal triggers
+    const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+    const registerModal = new bootstrap.Modal(document.getElementById('registerModal'));
+    document.getElementById('showLoginModal').onclick = () => { loginModal.show(); };
+    document.getElementById('showRegisterModal').onclick = () => { registerModal.show(); };
+    document.getElementById('getStartedBtn').onclick = () => { loginModal.show(); };
+    document.getElementById('createAccountBtn').onclick = () => { registerModal.show(); };
+    document.getElementById('showRegisterFromLogin').onclick = (e) => { e.preventDefault(); loginModal.hide(); setTimeout(()=>registerModal.show(), 300); };
+    document.getElementById('showLoginFromRegister').onclick = (e) => { e.preventDefault(); registerModal.hide(); setTimeout(()=>loginModal.show(), 300); };
+
+    // Blur effect on landing content when modal is open
+    function setBlur(active) {
+      document.getElementById('landingContent').style.filter = active ? 'blur(6px)' : '';
+    }
+    document.getElementById('loginModal').addEventListener('show.bs.modal', () => setBlur(true));
+    document.getElementById('loginModal').addEventListener('hidden.bs.modal', () => setBlur(false));
+    document.getElementById('registerModal').addEventListener('show.bs.modal', () => setBlur(true));
+    document.getElementById('registerModal').addEventListener('hidden.bs.modal', () => setBlur(false));
+  </script>
+</body>
+</html>

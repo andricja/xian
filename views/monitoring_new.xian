@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{title}} - FERMS</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="/css/adminlte-custom.css" rel="stylesheet">
+  <style>
+    body { background: #f4f6f9; }
+    .sidebar { position: fixed; left: 0; top: 0; width: 260px; height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding-top: 70px; overflow-y: auto; z-index: 1000; }
+    .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 20px; border-left: 3px solid transparent; transition: all 0.3s; }
+    .sidebar .nav-link:hover { background: rgba(255,255,255,0.1); border-left-color: white; color: white; }
+    .sidebar .nav-link.active { background: rgba(255,255,255,0.2); border-left-color: white; color: white; font-weight: 600; }
+    .main-content { margin-left: 260px; padding-top: 70px; padding: 20px; }
+    .navbar-top { position: fixed; top: 0; left: 0; right: 0; height: 70px; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); z-index: 1001; }
+    .navbar-brand { font-weight: 700; color: #667eea !important; font-size: 20px; }
+    .card { border: none; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: transform 0.2s, box-shadow 0.2s; margin-bottom: 20px; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+    .border-left-primary { border-left: 4px solid #667eea !important; }
+    .border-left-success { border-left: 4px solid #28a745 !important; }
+    .border-left-info { border-left: 4px solid #17a2b8 !important; }
+    .border-left-warning { border-left: 4px solid #ffc107 !important; }
+    .border-left-danger { border-left: 4px solid #dc3545 !important; }
+    .stat-card .card-body { padding: 20px; }
+    .stat-value { font-size: 28px; font-weight: 700; color: #667eea; }
+    .stat-label { font-size: 13px; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px; }
+    .equipment-status-item { background: white; border-radius: 8px; padding: 20px; margin-bottom: 15px; border-left: 4px solid #667eea; display: flex; justify-content: space-between; align-items: center; }
+    .equipment-status-item.maintenance { border-left-color: #ffc107; }
+    .equipment-status-item.good { border-left-color: #28a745; }
+    .equipment-status-item.warning { border-left-color: #dc3545; }
+    .status-badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .status-badge.good { background: #d4edda; color: #155724; }
+    .status-badge.maintenance { background: #fff3cd; color: #856404; }
+    .status-badge.warning { background: #f8d7da; color: #721c24; }
+    .timeline { position: relative; padding: 20px 0; }
+    .timeline-item { padding-left: 50px; margin-bottom: 20px; position: relative; }
+    .timeline-item::before { content: ''; position: absolute; left: 15px; top: 0; width: 2px; height: 100%; background: #ddd; }
+    .timeline-marker { position: absolute; left: 0; top: 5px; width: 32px; height: 32px; background: #667eea; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; }
+    .timeline-item:last-child::before { height: 0; }
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; height: auto; padding-top: 0; position: relative; }
+      .main-content { margin-left: 0; padding-top: 80px; }
+      .equipment-status-item { flex-direction: column; align-items: flex-start; }
+      .status-badge { margin-top: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar-top navbar navbar-expand-lg navbar-light">
+    <div class="container-fluid" style="margin-left: 260px;">
+      <a class="navbar-brand" href="/"><i class="fas fa-leaf"></i> FERMS</a>
+      <div class="ms-auto">
+        <div class="dropdown">
+          <button class="btn btn-light dropdown-toggle" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-user-circle"></i> Account
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+            <li><a class="dropdown-item" href="/dashboard">Dashboard</a></li>
+            <li><a class="dropdown-item" href="/settings">Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div style="padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+      <h5 style="margin: 0; font-weight: 700;">Monitoring</h5>
+    </div>
+    <div class="nav flex-column">
+      <a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/equipment-listing" class="nav-link"><i class="fas fa-tools"></i> Equipment Listing</a>
+      <a href="/rental-booking" class="nav-link"><i class="fas fa-calendar-check"></i> Rental Booking</a>
+      <a href="/monitoring" class="nav-link active"><i class="fas fa-heartbeat"></i> Monitoring</a>
+      <a href="/reports" class="nav-link"><i class="fas fa-chart-bar"></i> Reports</a>
+      <a href="/settings" class="nav-link"><i class="fas fa-cog"></i> Settings</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="row">
+      <div class="col-md-12">
+        <h2 style="margin-bottom: 20px; color: #333; font-weight: 700;">
+          <i class="fas fa-heartbeat" style="color: #667eea; margin-right: 10px;"></i>Equipment Monitoring
+        </h2>
+
+        <!-- Stats Cards -->
+        <div class="row">
+          <div class="col-md-3">
+            <div class="card border-left-primary">
+              <div class="card-body">
+                <div class="stat-value" id="totalEquipment">0</div>
+                <div class="stat-label">Total Equipment</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-left-success">
+              <div class="card-body">
+                <div class="stat-value" id="goodCondition">0</div>
+                <div class="stat-label">Good Condition</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-left-warning">
+              <div class="card-body">
+                <div class="stat-value" id="maintenanceNeeded">0</div>
+                <div class="stat-label">Maintenance Needed</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-left-danger">
+              <div class="card-body">
+                <div class="stat-value" id="needsRepair">0</div>
+                <div class="stat-label">Needs Repair</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Equipment Status Section -->
+        <div style="margin-top: 30px;">
+          <h4 style="color: #333; font-weight: 700; margin-bottom: 20px;">
+            <i class="fas fa-list-check" style="color: #667eea; margin-right: 10px;"></i>Equipment Status
+          </h4>
+          <div id="statusContainer">
+            <div style="text-align: center; padding: 40px; color: #999;">
+              <i class="fas fa-spinner fa-spin" style="font-size: 32px;"></i> Loading equipment status...
+            </div>
+          </div>
+        </div>
+
+        <!-- Maintenance Schedule Section -->
+        <div style="margin-top: 40px;">
+          <h4 style="color: #333; font-weight: 700; margin-bottom: 20px;">
+            <i class="fas fa-calendar-alt" style="color: #667eea; margin-right: 10px;"></i>Maintenance Schedule
+          </h4>
+          <div class="card">
+            <div class="card-body">
+              <div id="maintenanceTimeline" class="timeline">
+                <div style="text-align: center; padding: 40px; color: #999;">
+                  <i class="fas fa-inbox"></i> No scheduled maintenance
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Log Section -->
+        <div style="margin-top: 40px;">
+          <h4 style="color: #333; font-weight: 700; margin-bottom: 20px;">
+            <i class="fas fa-history" style="color: #667eea; margin-right: 10px;"></i>Recent Activity
+          </h4>
+          <div class="card">
+            <div class="card-body">
+              <div id="activityLog" style="max-height: 400px; overflow-y: auto;">
+                <div style="text-align: center; padding: 40px; color: #999;">
+                  <i class="fas fa-inbox"></i> No recent activity
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script>
+    async function loadMonitoringData() {
+      try {
+        const res = await fetch('/api/equipment');
+        if (!res.ok) throw new Error('Failed to fetch equipment');
+        const equipment = await res.json();
+
+        updateStats(equipment);
+        renderStatusCards(equipment);
+        renderMaintenanceSchedule(equipment);
+        renderActivityLog(equipment);
+      } catch (err) {
+        console.error('Error loading monitoring data:', err);
+        document.getElementById('statusContainer').innerHTML = '<div style="text-align: center; padding: 40px; color: #dc3545;"><i class="fas fa-exclamation-circle"></i> Failed to load monitoring data</div>';
+      }
+    }
+
+    function updateStats(equipment) {
+      const total = equipment.length;
+      const good = equipment.filter(e => e.status === 'available').length;
+      const maintenance = equipment.filter(e => e.status === 'maintenance').length;
+      const repair = equipment.filter(e => e.status === 'rented').length;
+
+      document.getElementById('totalEquipment').textContent = total;
+      document.getElementById('goodCondition').textContent = good;
+      document.getElementById('maintenanceNeeded').textContent = maintenance;
+      document.getElementById('needsRepair').textContent = repair;
+    }
+
+    function getStatusClass(status) {
+      if (status === 'available') return 'good';
+      if (status === 'maintenance') return 'maintenance';
+      return 'warning';
+    }
+
+    function getStatusLabel(status) {
+      const labels = {
+        'available': '<i class="fas fa-check-circle"></i> Good Condition',
+        'maintenance': '<i class="fas fa-wrench"></i> Maintenance',
+        'rented': '<i class="fas fa-clock"></i> In Use'
+      };
+      return labels[status] || '<i class="fas fa-question-circle"></i> Unknown';
+    }
+
+    function renderStatusCards(equipment) {
+      const container = document.getElementById('statusContainer');
+      
+      if (equipment.length === 0) {
+        container.innerHTML = '<div style="text-align: center; padding: 40px; color: #999;"><i class="fas fa-inbox"></i> No equipment found</div>';
+        return;
+      }
+
+      container.innerHTML = equipment.map(e => `
+        <div class="equipment-status-item ${getStatusClass(e.status)}">
+          <div>
+            <div style="font-weight: 600; font-size: 16px; color: #333;">${e.name}</div>
+            <div style="font-size: 13px; color: #6c757d; margin-top: 5px;">
+              <i class="fas fa-user"></i> ${e.ownerName || 'Unknown Owner'} | 
+              <i class="fas fa-tag"></i> ${e.type || 'Equipment'}
+            </div>
+          </div>
+          <span class="status-badge ${getStatusClass(e.status)}">${getStatusLabel(e.status)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderMaintenanceSchedule(equipment) {
+      const maintenanceEquipment = equipment.filter(e => e.status === 'maintenance');
+      const timeline = document.getElementById('maintenanceTimeline');
+
+      if (maintenanceEquipment.length === 0) {
+        timeline.innerHTML = '<div style="text-align: center; padding: 40px; color: #999;"><i class="fas fa-check-circle"></i> No maintenance scheduled</div>';
+        return;
+      }
+
+      timeline.innerHTML = maintenanceEquipment.map((e, i) => `
+        <div class="timeline-item">
+          <div class="timeline-marker"><i class="fas fa-tools"></i></div>
+          <div style="background: white; padding: 15px; border-radius: 6px; border-left: 4px solid #ffc107;">
+            <div style="font-weight: 600; color: #333;">${e.name}</div>
+            <div style="font-size: 13px; color: #6c757d; margin-top: 5px;">In maintenance - ${e.ownerName || 'Owner: Unknown'}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderActivityLog(equipment) {
+      const activityContainer = document.getElementById('activityLog');
+      
+      if (equipment.length === 0) {
+        activityContainer.innerHTML = '<div style="text-align: center; padding: 40px; color: #999;"><i class="fas fa-inbox"></i> No recent activity</div>';
+        return;
+      }
+
+      const activities = equipment.slice(0, 5).map(e => `
+        <div style="padding: 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-weight: 600; color: #333;">${e.name} - Status Updated</div>
+            <div style="font-size: 12px; color: #999; margin-top: 4px;">Current status: <strong>${e.status}</strong></div>
+          </div>
+          <i class="fas fa-${e.status === 'available' ? 'check-circle text-success' : e.status === 'maintenance' ? 'wrench text-warning' : 'clock text-info'}"></i>
+        </div>
+      `).join('');
+
+      activityContainer.innerHTML = activities;
+    }
+
+    // Initial load
+    loadMonitoringData();
+
+    // Refresh every 15 seconds
+    setInterval(loadMonitoringData, 15000);
+  </script>
+</body>
+</html>

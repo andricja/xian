@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - FERMS Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/adminlte-custom.css">
+</head>
+<body class="antialiased bg-light">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sidebar-dark-primary fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="/admin/dashboard">
+                <i class="fas fa-leaf"></i> FERMS Admin
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> Admin
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cog"></i> Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-5 pt-2">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-2 d-md-block bg-dark sidebar-dark-primary fixed-left sidebar">
+                <div class="position-sticky">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/dashboard">
+                                <i class="fas fa-dashboard"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/manage-equipment">
+                                <i class="fas fa-cogs"></i> Equipment
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/manage-bookings">
+                                <i class="fas fa-calendar"></i> Bookings
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/users">
+                                <i class="fas fa-users"></i> Users
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/reports">
+                                <i class="fas fa-chart-bar"></i> Reports
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/admin/settings">
+                                <i class="fas fa-sliders-h"></i> Settings
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main role="main" class="col-md-10 ms-md-auto px-4">
+                <h1 class="h2 my-4">Settings</h1>
+
+                <!-- Settings Tabs -->
+                <ul class="nav nav-tabs mb-4" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="general-tab" data-bs-toggle="tab" data-bs-target="#general" type="button" role="tab">
+                            <i class="fas fa-cog"></i> General
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button" role="tab">
+                            <i class="fas fa-lock"></i> Security
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="email-tab" data-bs-toggle="tab" data-bs-target="#email" type="button" role="tab">
+                            <i class="fas fa-envelope"></i> Email
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="system-tab" data-bs-toggle="tab" data-bs-target="#system" type="button" role="tab">
+                            <i class="fas fa-server"></i> System
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- General Settings -->
+                    <div class="tab-pane fade show active" id="general" role="tabpanel">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="fas fa-cog"></i> General Settings</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="formGeneralSettings">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Application Name</label>
+                                            <input type="text" name="appName" class="form-control" value="FERMS" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Application URL</label>
+                                            <input type="url" name="appUrl" class="form-control" value="http://localhost:3000">
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Support Email</label>
+                                            <input type="email" name="supportEmail" class="form-control">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Admin Email</label>
+                                            <input type="email" name="adminEmail" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Application Description</label>
+                                        <textarea name="appDescription" class="form-control" rows="4"></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-check-label">
+                                            <input type="checkbox" name="maintenanceMode" class="form-check-input">
+                                            Enable Maintenance Mode
+                                        </label>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Save Settings
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Settings -->
+                    <div class="tab-pane fade" id="security" role="tabpanel">
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0"><i class="fas fa-lock"></i> Security Settings</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="formSecuritySettings">
+                                    <div class="mb-3">
+                                        <label class="form-label">Session Timeout (minutes)</label>
+                                        <input type="number" name="sessionTimeout" class="form-control" value="30" min="5">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Password Expiry (days)</label>
+                                        <input type="number" name="passwordExpiry" class="form-control" value="90" min="0">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Max Login Attempts</label>
+                                        <input type="number" name="maxLoginAttempts" class="form-control" value="5" min="3">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-check-label">
+                                            <input type="checkbox" name="twoFactorAuth" class="form-check-input">
+                                            Enable Two-Factor Authentication
+                                        </label>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Save Settings
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header bg-warning text-dark">
+                                <h5 class="mb-0"><i class="fas fa-key"></i> Change Admin Password</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="formChangePassword">
+                                    <div class="mb-3">
+                                        <label class="form-label">Current Password</label>
+                                        <input type="password" name="currentPassword" class="form-control" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">New Password</label>
+                                        <input type="password" name="newPassword" class="form-control" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Confirm Password</label>
+                                        <input type="password" name="confirmPassword" class="form-control" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-warning">
+                                        <i class="fas fa-save"></i> Change Password
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email Settings -->
+                    <div class="tab-pane fade" id="email" role="tabpanel">
+                        <div class="card">
+                            <div class="card-header bg-danger text-white">
+                                <h5 class="mb-0"><i class="fas fa-envelope"></i> Email Settings</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="formEmailSettings">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">SMTP Host</label>
+                                            <input type="text" name="smtpHost" class="form-control" placeholder="smtp.gmail.com">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">SMTP Port</label>
+                                            <input type="number" name="smtpPort" class="form-control" value="587" min="1" max="65535">
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">SMTP Username</label>
+                                            <input type="text" name="smtpUsername" class="form-control">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">SMTP Password</label>
+                                            <input type="password" name="smtpPassword" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">From Email</label>
+                                        <input type="email" name="fromEmail" class="form-control" placeholder="noreply@ferms.com">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">From Name</label>
+                                        <input type="text" name="fromName" class="form-control" placeholder="FERMS">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Save Settings
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- System Settings -->
+                    <div class="tab-pane fade" id="system" role="tabpanel">
+                        <div class="card mb-4">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0"><i class="fas fa-server"></i> System Information</h5>
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-bordered mb-0">
+                                    <tr>
+                                        <td><strong>Application Version</strong></td>
+                                        <td>1.0.0</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Node.js Version</strong></td>
+                                        <td id="nodeVersion">—</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Database</strong></td>
+                                        <td>MySQL</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Last Backup</strong></td>
+                                        <td id="lastBackup">—</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header bg-secondary text-white">
+                                <h5 class="mb-0"><i class="fas fa-tools"></i> Maintenance</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <button id="btnBackupDatabase" class="btn btn-success">
+                                        <i class="fas fa-database"></i> Backup Database
+                                    </button>
+                                    <button id="btnClearCache" class="btn btn-warning">
+                                        <i class="fas fa-trash"></i> Clear Cache
+                                    </button>
+                                    <button id="btnSystemHealth" class="btn btn-info">
+                                        <i class="fas fa-heartbeat"></i> Check System Health
+                                    </button>
+                                </div>
+                                <div id="maintenanceResults" class="alert alert-info" style="display: none;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // General Settings Form
+        document.getElementById('formGeneralSettings').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const payload = Object.fromEntries(fd.entries());
+            try {
+                const res = await fetch('/admin/api/settings/general', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    alert('Settings saved successfully');
+                } else {
+                    alert('Failed to save settings');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error');
+            }
+        });
+
+        // Security Settings Form
+        document.getElementById('formSecuritySettings').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const payload = Object.fromEntries(fd.entries());
+            try {
+                const res = await fetch('/admin/api/settings/security', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    alert('Security settings saved successfully');
+                } else {
+                    alert('Failed to save settings');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error');
+            }
+        });
+
+        // Change Password Form
+        document.getElementById('formChangePassword').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const payload = Object.fromEntries(fd.entries());
+            if (payload.newPassword !== payload.confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+            try {
+                const res = await fetch('/admin/api/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    alert('Password changed successfully');
+                    e.target.reset();
+                } else {
+                    alert('Failed to change password');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error');
+            }
+        });
+
+        // Email Settings Form
+        document.getElementById('formEmailSettings').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const payload = Object.fromEntries(fd.entries());
+            try {
+                const res = await fetch('/admin/api/settings/email', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    alert('Email settings saved successfully');
+                } else {
+                    alert('Failed to save settings');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error');
+            }
+        });
+
+        // Maintenance functions
+        document.getElementById('btnBackupDatabase').addEventListener('click', async () => {
+            const result = document.getElementById('maintenanceResults');
+            result.textContent = 'Starting database backup...';
+            result.style.display = 'block';
+            try {
+                const res = await fetch('/admin/api/backup', { method: 'POST' });
+                if (res.ok) {
+                    result.textContent = 'Database backup completed successfully';
+                    result.className = 'alert alert-success';
+                } else {
+                    result.textContent = 'Backup failed';
+                    result.className = 'alert alert-danger';
+                }
+            } catch (e) {
+                result.textContent = 'Error: ' + e.message;
+                result.className = 'alert alert-danger';
+            }
+        });
+
+        document.getElementById('btnClearCache').addEventListener('click', async () => {
+            const result = document.getElementById('maintenanceResults');
+            result.textContent = 'Clearing cache...';
+            result.style.display = 'block';
+            try {
+                const res = await fetch('/admin/api/cache/clear', { method: 'POST' });
+                if (res.ok) {
+                    result.textContent = 'Cache cleared successfully';
+                    result.className = 'alert alert-success';
+                } else {
+                    result.textContent = 'Failed to clear cache';
+                    result.className = 'alert alert-danger';
+                }
+            } catch (e) {
+                result.textContent = 'Error: ' + e.message;
+                result.className = 'alert alert-danger';
+            }
+        });
+
+        document.getElementById('btnSystemHealth').addEventListener('click', async () => {
+            const result = document.getElementById('maintenanceResults');
+            result.textContent = 'Checking system health...';
+            result.style.display = 'block';
+            try {
+                const res = await fetch('/admin/api/health');
+                const data = await res.json();
+                result.innerHTML = `<strong>System Status:</strong><br>Database: ${data.database}<br>API: ${data.api}<br>Memory: ${data.memory}`;
+                result.className = 'alert alert-info';
+            } catch (e) {
+                result.textContent = 'Error: ' + e.message;
+                result.className = 'alert alert-danger';
+            }
+        });
+    </script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin-top: 56px;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.75rem 1rem;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: #fff;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left-color: #fff;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 0.5rem;
+            width: 20px;
+        }
+
+        main {
+            margin-left: 180px;
+            margin-top: 56px;
+        }
+
+        .card {
+            border: 0;
+            border-radius: 0.5rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        }
+
+        .nav-tabs {
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .nav-tabs .nav-link.active {
+            border: none;
+            border-bottom: 3px solid #667eea;
+            color: #667eea;
+            background-color: transparent;
+        }
+
+        @media (max-width: 768px) {
+            main {
+                margin-left: 0;
+            }
+        }
+    </style>
+</body>
+</html>

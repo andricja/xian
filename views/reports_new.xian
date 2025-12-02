@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{title}} - FERMS</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="/css/adminlte-custom.css" rel="stylesheet">
+  <style>
+    body { background: #f4f6f9; }
+    .sidebar { position: fixed; left: 0; top: 0; width: 260px; height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding-top: 70px; overflow-y: auto; z-index: 1000; }
+    .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 20px; border-left: 3px solid transparent; transition: all 0.3s; }
+    .sidebar .nav-link:hover { background: rgba(255,255,255,0.1); border-left-color: white; color: white; }
+    .sidebar .nav-link.active { background: rgba(255,255,255,0.2); border-left-color: white; color: white; font-weight: 600; }
+    .main-content { margin-left: 260px; padding-top: 70px; padding: 20px; }
+    .navbar-top { position: fixed; top: 0; left: 0; right: 0; height: 70px; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); z-index: 1001; }
+    .navbar-brand { font-weight: 700; color: #667eea !important; font-size: 20px; }
+    .card { border: none; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: transform 0.2s, box-shadow 0.2s; margin-bottom: 20px; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+    .border-left-primary { border-left: 4px solid #667eea !important; }
+    .border-left-success { border-left: 4px solid #28a745 !important; }
+    .border-left-info { border-left: 4px solid #17a2b8 !important; }
+    .border-left-warning { border-left: 4px solid #ffc107 !important; }
+    .stat-card .card-body { padding: 20px; }
+    .stat-value { font-size: 28px; font-weight: 700; color: #667eea; }
+    .stat-label { font-size: 13px; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-label { font-weight: 600; font-size: 13px; color: #667eea; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .form-control { border: 1px solid #ddd; border-radius: 6px; padding: 10px 12px; font-size: 14px; }
+    .form-control:focus { border-color: #667eea; box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25); }
+    .btn-primary { background: #667eea; border: none; border-radius: 6px; font-weight: 600; padding: 10px 20px; }
+    .btn-primary:hover { background: #5568d3; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3); }
+    .btn-secondary { background: #6c757d; border: none; border-radius: 6px; font-weight: 600; padding: 10px 20px; }
+    .btn-secondary:hover { background: #5a6268; transform: translateY(-2px); }
+    .table { border-collapse: collapse; width: 100%; }
+    .table thead { background: #f8f9fa; }
+    .table th { border-bottom: 2px solid #ddd; padding: 12px; text-align: left; font-weight: 600; color: #667eea; }
+    .table td { border-bottom: 1px solid #eee; padding: 12px; }
+    .table tr:hover { background: #f8f9fa; }
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; height: auto; padding-top: 0; position: relative; }
+      .main-content { margin-left: 0; padding-top: 80px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar-top navbar navbar-expand-lg navbar-light">
+    <div class="container-fluid" style="margin-left: 260px;">
+      <a class="navbar-brand" href="/"><i class="fas fa-leaf"></i> FERMS</a>
+      <div class="ms-auto">
+        <div class="dropdown">
+          <button class="btn btn-light dropdown-toggle" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-user-circle"></i> Account
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+            <li><a class="dropdown-item" href="/dashboard">Dashboard</a></li>
+            <li><a class="dropdown-item" href="/settings">Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div style="padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+      <h5 style="margin: 0; font-weight: 700;">Reports</h5>
+    </div>
+    <div class="nav flex-column">
+      <a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/equipment-listing" class="nav-link"><i class="fas fa-tools"></i> Equipment Listing</a>
+      <a href="/rental-booking" class="nav-link"><i class="fas fa-calendar-check"></i> Rental Booking</a>
+      <!-- Monitoring button removed -->
+      <a href="/reports" class="nav-link active"><i class="fas fa-chart-bar"></i> Reports</a>
+      <a href="/settings" class="nav-link"><i class="fas fa-cog"></i> Settings</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="row">
+      <div class="col-md-12">
+        <h2 style="margin-bottom: 20px; color: #333; font-weight: 700;">
+          <i class="fas fa-chart-bar" style="color: #667eea; margin-right: 10px;"></i>Reports & Analytics
+        </h2>
+
+        <!-- Stats Cards -->
+        <div class="row">
+          <div class="col-md-3">
+            <div class="card border-left-primary">
+              <div class="card-body">
+                <div class="stat-value" id="totalRentals">0</div>
+                <div class="stat-label">Total Rentals</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-left-success">
+              <div class="card-body">
+                <div class="stat-value" id="completedRentals">0</div>
+                <div class="stat-label">Completed</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-left-info">
+              <div class="card-body">
+                <div class="stat-value" id="activeRentals">0</div>
+                <div class="stat-label">Active Rentals</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card border-left-warning">
+              <div class="card-body">
+                <div class="stat-value" id="totalRevenue">₱0</div>
+                <div class="stat-label">Total Revenue</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters Card -->
+        <div class="card">
+          <div class="card-header" style="background: #f8f9fa; border-bottom: 1px solid #ddd; padding: 15px 20px;">
+            <h5 style="margin: 0; color: #333; font-weight: 700;">
+              <i class="fas fa-filter"></i> Report Filters
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-3">
+                <label class="form-label">Report Type</label>
+                <select id="reportType" class="form-control">
+                  <option value="bookings">Booking Reports</option>
+                  <option value="equipment">Equipment Usage</option>
+                  <option value="revenue">Revenue Summary</option>
+                  <option value="user">User Activity</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Start Date</label>
+                <input type="date" id="startDate" class="form-control">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">End Date</label>
+                <input type="date" id="endDate" class="form-control">
+              </div>
+              <div class="col-md-3" style="display: flex; flex-direction: column; justify-content: flex-end;">
+                <button class="btn btn-primary" id="generateReport" style="margin-bottom: 0;"><i class="fas fa-redo"></i> Generate Report</button>
+              </div>
+            </div>
+            <div class="row mt-3">
+              <div class="col-12">
+                <button class="btn btn-secondary" id="exportPDF"><i class="fas fa-file-pdf"></i> Export PDF</button>
+                <button class="btn btn-secondary" id="exportCSV"><i class="fas fa-file-csv"></i> Export CSV</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Report Content -->
+        <div class="card">
+          <div class="card-header" style="background: #f8f9fa; border-bottom: 1px solid #ddd; padding: 15px 20px;">
+            <h5 style="margin: 0; color: #333; font-weight: 700;">
+              <i class="fas fa-table"></i> Report Details
+            </h5>
+          </div>
+          <div class="card-body">
+            <div id="reportContent" style="overflow-x: auto;">
+              <div style="text-align: center; padding: 40px; color: #999;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 32px;"></i> Loading report...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let allBookings = [];
+    let allEquipment = [];
+
+    async function loadReportData() {
+      try {
+        const [bookingsRes, equipmentRes] = await Promise.all([
+          fetch('/api/bookings'),
+          fetch('/api/equipment')
+        ]);
+
+        if (!bookingsRes.ok || !equipmentRes.ok) throw new Error('Failed to fetch data');
+
+        allBookings = await bookingsRes.json();
+        allEquipment = await equipmentRes.json();
+
+        updateStats();
+        generateReport();
+      } catch (err) {
+        console.error('Error loading report data:', err);
+        document.getElementById('reportContent').innerHTML = '<div style="text-align: center; padding: 40px; color: #dc3545;"><i class="fas fa-exclamation-circle"></i> Failed to load report data</div>';
+      }
+    }
+
+    function updateStats() {
+      const total = allBookings.length;
+      const completed = allBookings.filter(b => b.status === 'completed').length;
+      const active = allBookings.filter(b => b.status === 'active').length;
+      const revenue = allBookings.reduce((sum, b) => sum + (Number(b.totalPrice || 0)), 0);
+
+      document.getElementById('totalRentals').textContent = total;
+      document.getElementById('completedRentals').textContent = completed;
+      document.getElementById('activeRentals').textContent = active;
+      document.getElementById('totalRevenue').textContent = '₱' + revenue.toFixed(2);
+    }
+
+    function generateReport() {
+      const reportType = document.getElementById('reportType').value;
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+
+      let filteredData = allBookings;
+
+      if (startDate) {
+        const start = new Date(startDate);
+        filteredData = filteredData.filter(b => new Date(b.bookingDate || new Date()) >= start);
+      }
+
+      if (endDate) {
+        const end = new Date(endDate);
+        end.setHours(23, 59, 59);
+        filteredData = filteredData.filter(b => new Date(b.bookingDate || new Date()) <= end);
+      }
+
+      let html = '';
+
+      if (reportType === 'bookings') {
+        html = renderBookingsReport(filteredData);
+      } else if (reportType === 'equipment') {
+        html = renderEquipmentReport(filteredData);
+      } else if (reportType === 'revenue') {
+        html = renderRevenueReport(filteredData);
+      } else if (reportType === 'user') {
+        html = renderUserReport(filteredData);
+      }
+
+      document.getElementById('reportContent').innerHTML = html;
+    }
+
+    function renderBookingsReport(data) {
+      if (data.length === 0) {
+        return '<div style="text-align: center; padding: 40px; color: #999;"><i class="fas fa-inbox"></i> No bookings found for the selected period</div>';
+      }
+
+      return `
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Equipment</th>
+              <th>Customer</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Duration (Days)</th>
+              <th>Total Price</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.map(b => `
+              <tr>
+                <td>#${b.id || 'N/A'}</td>
+                <td>${b.equipmentName || 'N/A'}</td>
+                <td>${b.customerName || 'N/A'}</td>
+                <td>${b.startDate ? new Date(b.startDate).toLocaleDateString() : 'N/A'}</td>
+                <td>${b.endDate ? new Date(b.endDate).toLocaleDateString() : 'N/A'}</td>
+                <td>${b.duration || 0}</td>
+                <td>₱${Number(b.totalPrice || 0).toFixed(2)}</td>
+                <td><span class="badge bg-${b.status === 'active' ? 'info' : b.status === 'completed' ? 'success' : 'secondary'}">${b.status || 'Unknown'}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderEquipmentReport(data) {
+      if (allEquipment.length === 0) {
+        return '<div style="text-align: center; padding: 40px; color: #999;"><i class="fas fa-inbox"></i> No equipment found</div>';
+      }
+
+      return `
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Equipment Name</th>
+              <th>Type</th>
+              <th>Owner</th>
+              <th>Status</th>
+              <th>Price/Day</th>
+              <th>Times Rented</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${allEquipment.map(e => {
+              const timesRented = data.filter(b => b.equipmentId === e.id).length;
+              return `
+                <tr>
+                  <td><strong>${e.name}</strong></td>
+                  <td>${e.type || 'N/A'}</td>
+                  <td>${e.ownerName || 'N/A'}</td>
+                  <td><span class="badge bg-${e.status === 'available' ? 'success' : e.status === 'maintenance' ? 'warning' : 'secondary'}">${e.status}</span></td>
+                  <td>₱${Number(e.pricePerDay || 0).toFixed(2)}</td>
+                  <td>${timesRented}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderRevenueReport(data) {
+      const totalRevenue = data.reduce((sum, b) => sum + (Number(b.totalPrice || 0)), 0);
+      const avgRevenue = data.length > 0 ? totalRevenue / data.length : 0;
+
+      return `
+        <div class="row">
+          <div class="col-md-4">
+            <div class="card border-left-primary">
+              <div class="card-body">
+                <div style="font-size: 24px; font-weight: 700; color: #667eea;">₱${totalRevenue.toFixed(2)}</div>
+                <div style="font-size: 12px; color: #6c757d; margin-top: 8px;">Total Revenue</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card border-left-success">
+              <div class="card-body">
+                <div style="font-size: 24px; font-weight: 700; color: #28a745;">₱${avgRevenue.toFixed(2)}</div>
+                <div style="font-size: 12px; color: #6c757d; margin-top: 8px;">Average Per Booking</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card border-left-info">
+              <div class="card-body">
+                <div style="font-size: 24px; font-weight: 700; color: #17a2b8;">${data.length}</div>
+                <div style="font-size: 12px; color: #6c757d; margin-top: 8px;">Total Bookings</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderUserReport(data) {
+      const users = new Set(data.map(b => b.customerId));
+
+      return `
+        <div style="padding: 20px;">
+          <div style="margin-bottom: 20px;">
+            <strong>Total Active Users:</strong> ${users.size}
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Customer ID</th>
+                <th>Customer Name</th>
+                <th>Bookings</th>
+                <th>Total Spent</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${Array.from(users).map(userId => {
+                const userBookings = data.filter(b => b.customerId === userId);
+                const totalSpent = userBookings.reduce((sum, b) => sum + (Number(b.totalPrice || 0)), 0);
+                const customerName = userBookings[0]?.customerName || 'Unknown';
+                return `
+                  <tr>
+                    <td>#${userId || 'N/A'}</td>
+                    <td>${customerName}</td>
+                    <td>${userBookings.length}</td>
+                    <td>₱${totalSpent.toFixed(2)}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // Event Listeners
+    document.getElementById('reportType').addEventListener('change', generateReport);
+    document.getElementById('generateReport').addEventListener('click', generateReport);
+    document.getElementById('exportPDF').addEventListener('click', () => {
+      alert('PDF export feature coming soon!');
+    });
+    document.getElementById('exportCSV').addEventListener('click', () => {
+      alert('CSV export feature coming soon!');
+    });
+
+    // Set default dates (last 30 days)
+    const today = new Date();
+    const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+    document.getElementById('endDate').valueAsDate = today;
+    document.getElementById('startDate').valueAsDate = thirtyDaysAgo;
+
+    // Initial load
+    loadReportData();
+  </script>
+</body>
+</html>

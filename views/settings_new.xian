@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{title}} - FERMS</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="/css/adminlte-custom.css" rel="stylesheet">
+  <style>
+    body { background: #f4f6f9; }
+    .sidebar { position: fixed; left: 0; top: 0; width: 260px; height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding-top: 70px; overflow-y: auto; z-index: 1000; }
+    .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 20px; border-left: 3px solid transparent; transition: all 0.3s; }
+    .sidebar .nav-link:hover { background: rgba(255,255,255,0.1); border-left-color: white; color: white; }
+    .sidebar .nav-link.active { background: rgba(255,255,255,0.2); border-left-color: white; color: white; font-weight: 600; }
+    .main-content { margin-left: 260px; padding-top: 70px; padding: 20px; }
+    .navbar-top { position: fixed; top: 0; left: 0; right: 0; height: 70px; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); z-index: 1001; }
+    .navbar-brand { font-weight: 700; color: #667eea !important; font-size: 20px; }
+    .card { border: none; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: transform 0.2s, box-shadow 0.2s; margin-bottom: 20px; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+    .nav-tabs { border-bottom: 2px solid #ddd; }
+    .nav-tabs .nav-link { color: #667eea; border: none; border-bottom: 3px solid transparent; font-weight: 600; padding: 15px 20px; margin-right: 10px; }
+    .nav-tabs .nav-link:hover { color: #5568d3; border-bottom-color: #e9ecef; }
+    .nav-tabs .nav-link.active { color: #667eea; border-bottom-color: #667eea; background: transparent; }
+    .tab-content { margin-top: 20px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .form-label { font-weight: 600; font-size: 13px; color: #667eea; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; margin-top: 15px; }
+    .form-control { border: 1px solid #ddd; border-radius: 6px; padding: 10px 12px; font-size: 14px; }
+    .form-control:focus { border-color: #667eea; box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25); }
+    .btn-primary { background: #667eea; border: none; border-radius: 6px; font-weight: 600; padding: 10px 20px; margin-top: 20px; }
+    .btn-primary:hover { background: #5568d3; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3); }
+    .alert { border-radius: 6px; border: none; }
+    .theme-toggle { display: flex; align-items: center; gap: 15px; padding: 20px; background: white; border-radius: 8px; margin-top: 20px; }
+    .toggle-switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: 0.4s; border-radius: 28px; }
+    .slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px; background-color: white; transition: 0.4s; border-radius: 50%; }
+    input:checked + .slider { background-color: #667eea; }
+    input:checked + .slider:before { transform: translateX(22px); }
+    .profile-section { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+    .profile-info { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .info-item { padding: 15px 0; border-bottom: 1px solid #eee; }
+    .info-item:last-child { border-bottom: none; }
+    .info-label { font-size: 12px; color: #999; text-transform: uppercase; font-weight: 600; }
+    .info-value { font-size: 16px; color: #333; font-weight: 600; margin-top: 5px; }
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; height: auto; padding-top: 0; position: relative; }
+      .main-content { margin-left: 0; padding-top: 80px; }
+      .profile-info { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body id="pageBody">
+  <!-- Navbar -->
+  <nav class="navbar-top navbar navbar-expand-lg navbar-light">
+    <div class="container-fluid" style="margin-left: 260px;">
+      <a class="navbar-brand" href="/"><i class="fas fa-leaf"></i> FERMS</a>
+      <div class="ms-auto">
+        <div class="dropdown">
+          <button class="btn btn-light dropdown-toggle" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-user-circle"></i> Account
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+            <li><a class="dropdown-item" href="/dashboard">Dashboard</a></li>
+            <li><a class="dropdown-item" href="/settings">Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div style="padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+      <h5 style="margin: 0; font-weight: 700;">Settings</h5>
+    </div>
+    <div class="nav flex-column">
+      <a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/equipment-listing" class="nav-link"><i class="fas fa-tools"></i> Equipment Listing</a>
+      <a href="/rental-booking" class="nav-link"><i class="fas fa-calendar-check"></i> Rental Booking</a>
+      <!-- Monitoring button removed -->
+      <!-- Reports button removed -->
+      <a href="/settings" class="nav-link active"><i class="fas fa-cog"></i> Settings</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="row">
+      <div class="col-md-12">
+        <h2 style="margin-bottom: 30px; color: #333; font-weight: 700;">
+          <i class="fas fa-cog" style="color: #667eea; margin-right: 10px;"></i>Settings & Preferences
+        </h2>
+
+        <div id="alertContainer"></div>
+
+        <!-- Tabs Navigation -->
+        <ul class="nav nav-tabs" role="tablist">
+          <li class="nav-item">
+            <a class="nav-link active" href="#general" role="tab" data-bs-toggle="tab">
+              <i class="fas fa-user-circle"></i> Account
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#appearance" role="tab" data-bs-toggle="tab">
+              <i class="fas fa-palette"></i> Appearance
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#notifications" role="tab" data-bs-toggle="tab">
+              <i class="fas fa-bell"></i> Notifications
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#security" role="tab" data-bs-toggle="tab">
+              <i class="fas fa-lock"></i> Security
+            </a>
+          </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+          <!-- General/Account Tab -->
+          <div id="general" class="tab-pane fade show active">
+            <div class="card">
+              <div class="card-body">
+                <h5 style="color: #333; font-weight: 700; margin-bottom: 20px;">
+                  <i class="fas fa-user"></i> Account Information
+                </h5>
+                
+                <div class="profile-section">
+                  <div class="profile-info">
+                    <div class="info-item">
+                      <div class="info-label">Full Name</div>
+                      <div class="info-value" id="fullName">N/A</div>
+                    </div>
+                    <div class="info-item">
+                      <div class="info-label">Email Address</div>
+                      <div class="info-value" id="emailAddress">N/A</div>
+                    </div>
+                    <div class="info-item">
+                      <div class="info-label">Phone Number</div>
+                      <div class="info-value" id="phoneNumber">N/A</div>
+                    </div>
+                    <div class="info-item">
+                      <div class="info-label">Member Since</div>
+                      <div class="info-value" id="memberSince">N/A</div>
+                    </div>
+                    <div class="info-item">
+                      <div class="info-label">Account Status</div>
+                      <div class="info-value"><span class="badge bg-success"><i class="fas fa-check-circle"></i> Active</span></div>
+                    </div>
+                    <div class="info-item">
+                      <div class="info-label">Account Type</div>
+                      <div class="info-value">Regular User</div>
+                    </div>
+                  </div>
+                </div>
+
+                <form id="accountForm" style="margin-top: 20px;">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <label class="form-label">First Name</label>
+                      <input type="text" id="firstName" class="form-control" placeholder="John">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Last Name</label>
+                      <input type="text" id="lastName" class="form-control" placeholder="Doe">
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <label class="form-label">Email</label>
+                      <input type="email" id="email" class="form-control" placeholder="john@example.com">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Phone</label>
+                      <input type="tel" id="phone" class="form-control" placeholder="+63 9XX XXX XXXX">
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Appearance Tab -->
+          <div id="appearance" class="tab-pane fade">
+            <div class="card">
+              <div class="card-body">
+                <h5 style="color: #333; font-weight: 700; margin-bottom: 20px;">
+                  <i class="fas fa-palette"></i> Appearance Preferences
+                </h5>
+
+                <div class="theme-toggle">
+                  <div>
+                    <div style="font-weight: 600; color: #333;">Theme</div>
+                    <div style="font-size: 13px; color: #999; margin-top: 5px;">Switch between Light and Dark modes</div>
+                  </div>
+                  <div style="margin-left: auto;">
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="themeToggle">
+                      <span class="slider"></span>
+                    </label>
+                    <div id="themeLabel" style="text-align: center; font-weight: 600; color: #667eea; margin-top: 8px; font-size: 13px;">Light</div>
+                  </div>
+                </div>
+
+                <div style="background: white; padding: 20px; border-radius: 8px; margin-top: 20px;">
+                  <h6 style="color: #333; font-weight: 700; margin-bottom: 15px;">Color Scheme</h6>
+                  <div class="row">
+                    <div class="col-md-3">
+                      <div style="padding: 15px; border-radius: 6px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center; cursor: pointer; transition: all 0.3s;" class="color-option" data-color="purple">
+                        <i class="fas fa-check-circle" style="display: none;"></i>
+                        <div style="font-weight: 600; margin-top: 10px;">Purple</div>
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div style="padding: 15px; border-radius: 6px; background: linear-gradient(135deg, #667eea 0%, #667eea 100%); color: white; text-align: center; cursor: pointer; opacity: 0.6; transition: all 0.3s;" class="color-option" data-color="blue">
+                        <div style="font-weight: 600; margin-top: 10px;">Blue</div>
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div style="padding: 15px; border-radius: 6px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; text-align: center; cursor: pointer; opacity: 0.6; transition: all 0.3s;" class="color-option" data-color="pink">
+                        <div style="font-weight: 600; margin-top: 10px;">Pink</div>
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div style="padding: 15px; border-radius: 6px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; text-align: center; cursor: pointer; opacity: 0.6; transition: all 0.3s;" class="color-option" data-color="cyan">
+                        <div style="font-weight: 600; margin-top: 10px;">Cyan</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifications Tab -->
+          <div id="notifications" class="tab-pane fade">
+            <div class="card">
+              <div class="card-body">
+                <h5 style="color: #333; font-weight: 700; margin-bottom: 20px;">
+                  <i class="fas fa-bell"></i> Notification Settings
+                </h5>
+
+                <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 15px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee;">
+                    <div>
+                      <div style="font-weight: 600; color: #333;">Booking Notifications</div>
+                      <div style="font-size: 13px; color: #999; margin-top: 5px;">Get notified when your bookings are confirmed</div>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee;">
+                    <div>
+                      <div style="font-weight: 600; color: #333;">Rental Reminders</div>
+                      <div style="font-size: 13px; color: #999; margin-top: 5px;">Get reminders before rental ends</div>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee;">
+                    <div>
+                      <div style="font-weight: 600; color: #333;">Equipment Updates</div>
+                      <div style="font-size: 13px; color: #999; margin-top: 5px;">Get notified about new equipment listings</div>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0;">
+                    <div>
+                      <div style="font-weight: 600; color: #333;">System Notifications</div>
+                      <div style="font-size: 13px; color: #999; margin-top: 5px;">Get important system notifications</div>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Security Tab -->
+          <div id="security" class="tab-pane fade">
+            <div class="card">
+              <div class="card-body">
+                <h5 style="color: #333; font-weight: 700; margin-bottom: 20px;">
+                  <i class="fas fa-lock"></i> Security Settings
+                </h5>
+
+                <form id="passwordForm" style="margin-bottom: 30px;">
+                  <h6 style="color: #333; font-weight: 700; margin-bottom: 20px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px;">Change Password</h6>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <label class="form-label">Current Password</label>
+                      <input type="password" id="currentPassword" class="form-control" placeholder="••••••••">
+                    </div>
+                    <div class="col-md-6">
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <label class="form-label">New Password</label>
+                      <input type="password" id="newPassword" class="form-control" placeholder="••••••••">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Confirm Password</label>
+                      <input type="password" id="confirmPassword" class="form-control" placeholder="••••••••">
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update Password</button>
+                </form>
+
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                  <h6 style="color: #333; font-weight: 700; margin-bottom: 15px;">Active Sessions</h6>
+                  <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #ddd;">
+                    <div>
+                      <div style="font-weight: 600; color: #333;"><i class="fas fa-desktop"></i> Current Device</div>
+                      <div style="font-size: 13px; color: #999; margin-top: 5px;">Last active: Just now</div>
+                    </div>
+                    <span class="badge bg-success">Active</span>
+                  </div>
+                  <button type="button" class="btn btn-secondary" style="margin-top: 15px;"><i class="fas fa-sign-out-alt"></i> Logout All Devices</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const body = document.getElementById('pageBody');
+    const themeToggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    const alertContainer = document.getElementById('alertContainer');
+
+    // Theme Management
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        body.style.background = '#0b1220';
+        body.style.color = '#e6eef8';
+        document.querySelectorAll('.card').forEach(card => {
+          card.style.background = '#0f1724';
+          card.style.color = '#e6eef8';
+        });
+        document.querySelectorAll('.form-control').forEach(input => {
+          input.style.background = '#1a2233';
+          input.style.color = '#e6eef8';
+          input.style.borderColor = '#334455';
+        });
+        themeToggle.checked = true;
+        themeLabel.textContent = 'Dark';
+        localStorage.setItem('ferms:theme', 'dark');
+      } else {
+        body.style.background = '#f4f6f9';
+        body.style.color = '#333';
+        document.querySelectorAll('.card').forEach(card => {
+          card.style.background = 'white';
+          card.style.color = '#333';
+        });
+        document.querySelectorAll('.form-control').forEach(input => {
+          input.style.background = 'white';
+          input.style.color = '#333';
+          input.style.borderColor = '#ddd';
+        });
+        themeToggle.checked = false;
+        themeLabel.textContent = 'Light';
+        localStorage.setItem('ferms:theme', 'light');
+      }
+    }
+
+    const savedTheme = localStorage.getItem('ferms:theme') || '{{theme}}' || 'light';
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener('change', async () => {
+      const newTheme = themeToggle.checked ? 'dark' : 'light';
+      applyTheme(newTheme);
+      try {
+        await fetch('/api/user/theme', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ theme: newTheme })
+        });
+      } catch (e) {
+        console.warn('Failed to persist theme on server', e);
+      }
+    });
+
+    // Account Form
+    document.getElementById('accountForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {
+        firstName: document.getElementById('firstName').value,
+        lastName: document.getElementById('lastName').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value
+      };
+      try {
+        const res = await fetch('/api/user/profile', {
+          method: 'PUT',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (res.ok) {
+          const updated = await res.json();
+          // update visible account info
+          document.getElementById('fullName').textContent = updated.name || 'N/A';
+          document.getElementById('emailAddress').textContent = updated.email || 'N/A';
+          document.getElementById('phoneNumber').textContent = updated.phone || 'N/A';
+          document.getElementById('memberSince').textContent = new Date(updated.createdAt).toLocaleDateString();
+          showAlert('Profile updated successfully!', 'success');
+        } else {
+          const err = await res.json().catch(()=>({error:'Failed'}));
+          showAlert(err.error || 'Failed to update profile', 'danger');
+        }
+      } catch (err) {
+        showAlert('Error updating profile: ' + err.message, 'danger');
+      }
+    });
+
+    // Load profile and fill Account Information on page load
+    async function loadProfile() {
+      try {
+        const res = await fetch('/api/user/profile', { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById('fullName').textContent = data.name || 'N/A';
+        document.getElementById('emailAddress').textContent = data.email || 'N/A';
+        document.getElementById('phoneNumber').textContent = data.phone || 'N/A';
+        document.getElementById('memberSince').textContent = data.createdAt ? new Date(data.createdAt).toLocaleDateString() : 'N/A';
+
+        // populate form fields (split name into first/last)
+        const parts = (data.name || '').split(' ');
+        const first = parts.shift() || '';
+        const last = parts.join(' ') || '';
+        document.getElementById('firstName').value = first;
+        document.getElementById('lastName').value = last;
+        document.getElementById('email').value = data.email || '';
+        document.getElementById('phone').value = data.phone || '';
+      } catch (e) {
+        console.warn('Failed to load profile', e);
+      }
+    }
+
+    // call on init
+    loadProfile();
+
+    // Password Form
+    document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (newPassword !== confirmPassword) {
+        showAlert('Passwords do not match!', 'danger');
+        return;
+      }
+
+      if (newPassword.length < 6) {
+        showAlert('Password must be at least 6 characters long!', 'danger');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/user/password', {
+          method: 'PUT',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            currentPassword: document.getElementById('currentPassword').value,
+            newPassword: newPassword
+          })
+        });
+        if (res.ok) {
+          showAlert('Password updated successfully!', 'success');
+          document.getElementById('passwordForm').reset();
+        } else {
+          showAlert('Failed to update password', 'danger');
+        }
+      } catch (err) {
+        showAlert('Error updating password: ' + err.message, 'danger');
+      }
+    });
+
+    // Color Options
+    document.querySelectorAll('.color-option').forEach(option => {
+      option.addEventListener('click', function() {
+        const color = this.dataset.color;
+        console.log('Selected color:', color);
+        showAlert(`Color scheme preference saved (${color})`, 'success');
+      });
+    });
+
+    function showAlert(message, type) {
+      const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+          <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      `;
+      alertContainer.innerHTML = alertHtml;
+      setTimeout(() => {
+        alertContainer.innerHTML = '';
+      }, 5000);
+    }
+  </script>
+</body>
+</html>

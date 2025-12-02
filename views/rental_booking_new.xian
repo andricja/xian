@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{title}} - FERMS</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="/css/adminlte-custom.css" rel="stylesheet">
+  <style>
+    body { background: #f4f6f9; }
+    .sidebar { position: fixed; left: 0; top: 0; width: 260px; height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding-top: 70px; overflow-y: auto; z-index: 1000; }
+    .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 20px; border-left: 3px solid transparent; transition: all 0.3s; }
+    .sidebar .nav-link:hover { background: rgba(255,255,255,0.1); border-left-color: white; color: white; }
+    .sidebar .nav-link.active { background: rgba(255,255,255,0.2); border-left-color: white; color: white; font-weight: 600; }
+    .main-content { margin-left: 260px; padding-top: 70px; padding: 20px; }
+    .navbar-top { position: fixed; top: 0; left: 0; right: 0; height: 70px; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); z-index: 1001; }
+    .navbar-brand { font-weight: 700; color: #667eea !important; font-size: 20px; }
+    .card { border: none; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: transform 0.2s, box-shadow 0.2s; margin-bottom: 20px; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+    .border-left-primary { border-left: 4px solid #667eea !important; }
+    .border-left-success { border-left: 4px solid #28a745 !important; }
+    .border-left-info { border-left: 4px solid #17a2b8 !important; }
+    .border-left-warning { border-left: 4px solid #ffc107 !important; }
+    .stat-card .card-body { padding: 20px; }
+    .stat-value { font-size: 28px; font-weight: 700; color: #667eea; }
+    .stat-label { font-size: 13px; color: #6c757d; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-label { font-weight: 600; font-size: 13px; color: #667eea; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; margin-top: 15px; }
+    .form-control { border: 1px solid #ddd; border-radius: 6px; padding: 10px 12px; font-size: 14px; }
+    .form-control:focus { border-color: #667eea; box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25); }
+    .btn-primary { background: #667eea; border: none; border-radius: 6px; font-weight: 600; padding: 10px 20px; margin-top: 20px; }
+    .btn-primary:hover { background: #5568d3; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3); }
+    .equipment-card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all 0.3s; cursor: pointer; }
+    .equipment-card:hover { transform: translateY(-4px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
+    .equipment-card.selected { border: 3px solid #667eea; }
+    .equipment-image { width: 100%; height: 150px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 48px; }
+    .equipment-body { padding: 16px; }
+    .equipment-name { font-weight: 600; font-size: 16px; margin-bottom: 8px; color: #333; }
+    .equipment-type { font-size: 12px; color: #6c757d; margin-bottom: 12px; }
+    .equipment-price { font-size: 18px; font-weight: 700; color: #667eea; }
+    .booking-table { width: 100%; border-collapse: collapse; }
+    .booking-table th { background: #f8f9fa; padding: 12px; text-align: left; font-weight: 600; color: #667eea; border-bottom: 2px solid #ddd; }
+    .booking-table td { padding: 12px; border-bottom: 1px solid #eee; }
+    .booking-table tr:hover { background: #f8f9fa; }
+    .badge-active { background: #d4edda; color: #155724; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge-completed { background: #cfe2ff; color: #084298; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge-cancelled { background: #f8d7da; color: #721c24; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; height: auto; padding-top: 0; position: relative; }
+      .main-content { margin-left: 0; padding-top: 80px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar-top navbar navbar-expand-lg navbar-light">
+    <div class="container-fluid" style="margin-left: 260px;">
+      <a class="navbar-brand" href="/"><i class="fas fa-leaf"></i> FERMS</a>
+      <div class="ms-auto">
+        <div class="dropdown">
+          <button class="btn btn-light dropdown-toggle" type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-user-circle"></i> Account
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+            <li><a class="dropdown-item" href="/dashboard">Dashboard</a></li>
+            <li><a class="dropdown-item" href="/settings">Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div style="padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+      <h5 style="margin: 0; font-weight: 700;">Rental Booking</h5>
+    </div>
+    <div class="nav flex-column">
+      <a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/equipment-listing" class="nav-link"><i class="fas fa-tools"></i> Equipment Listing</a>
+      <a href="/rental-booking" class="nav-link active"><i class="fas fa-calendar-check"></i> Rental Booking</a>
+      <!-- Monitoring button removed -->
+      <!-- Reports button removed -->
+      <a href="/settings" class="nav-link"><i class="fas fa-cog"></i> Settings</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="row">
+      <div class="col-md-8">
+        <h2 style="margin-bottom: 20px; color: #333; font-weight: 700;">
+          <i class="fas fa-calendar-check" style="color: #667eea; margin-right: 10px;"></i>Rental Booking
+        </h2>
+
+        <!-- Stats Cards -->
+        <div class="row">
+          <div class="col-md-6">
+            <div class="card border-left-primary">
+              <div class="card-body">
+                <div class="stat-value" id="activeBookings">0</div>
+                <div class="stat-label">Active Bookings</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-left-success">
+              <div class="card-body">
+                <div class="stat-value" id="availableEquipment">0</div>
+                <div class="stat-label">Available Equipment</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Equipment Selection Section -->
+        <div style="margin-top: 30px;">
+          <h4 style="color: #333; font-weight: 700; margin-bottom: 20px;">
+            <i class="fas fa-tools"></i> Select Equipment
+          </h4>
+          <div id="equipmentGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">
+            <div style="text-align: center; padding: 40px; grid-column: 1/-1; color: #999;">
+              <i class="fas fa-spinner fa-spin" style="font-size: 32px;"></i> Loading equipment...
+            </div>
+          </div>
+        </div>
+
+        <!-- My Current Bookings Section -->
+        <div style="margin-top: 40px;">
+          <h4 style="color: #333; font-weight: 700; margin-bottom: 20px;">
+            <i class="fas fa-history"></i> My Bookings
+          </h4>
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center" style="background: #f8f9fa;">
+              <div style="font-weight:700; color:#333;">My Bookings</div>
+              <div class="card-tools">
+                <button class="btn btn-sm btn-light" data-card-widget="collapse" title="Collapse"><i class="fas fa-minus"></i></button>
+                <button class="btn btn-sm btn-light" data-card-widget="remove" title="Remove"><i class="fas fa-times"></i></button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="myBookings" style="overflow-x: auto;">
+                <div style="text-align: center; padding: 40px; color: #999;">
+                  <i class="fas fa-spinner fa-spin" style="font-size: 32px;"></i> Loading bookings...
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking Form Sidebar -->
+      <div class="col-md-4">
+        <div class="card" style="position: sticky; top: 100px;">
+          <div class="card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-bottom: none; padding: 14px 20px; border-radius: 8px 8px 0 0;">
+            <h5 style="margin: 0; color: white; font-weight: 700;">
+              <i class="fas fa-plus-circle"></i> New Booking
+            </h5>
+            <div class="card-tools">
+              <button class="btn btn-sm btn-light" data-card-widget="collapse" title="Collapse"><i class="fas fa-minus"></i></button>
+              <button class="btn btn-sm btn-light" data-card-widget="maximize" title="Maximize"><i class="fas fa-expand"></i></button>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="bookingForm">
+              <div id="formAlert"></div>
+
+              <div>
+                <label class="form-label">Equipment *</label>
+                <select id="equipmentSelect" class="form-control" required>
+                  <option value="">Select Equipment</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="form-label">Start Date *</label>
+                <input type="date" id="startDate" class="form-control" required>
+              </div>
+
+              <div>
+                <label class="form-label">End Date *</label>
+                <input type="date" id="endDate" class="form-control" required>
+              </div>
+
+              <div style="background: #f8f9fa; padding: 15px; border-radius: 6px; margin-top: 20px;">
+                <div style="font-size: 12px; color: #999; text-transform: uppercase; font-weight: 600; margin-bottom: 10px;">Duration</div>
+                <div id="durationDisplay" style="font-size: 24px; font-weight: 700; color: #667eea;">0 days</div>
+                <div style="font-size: 12px; color: #999; margin-top: 8px;">
+                  <i class="fas fa-tag"></i> <span id="pricePerDay">₱0</span>/day
+                </div>
+              </div>
+
+              <div style="background: #f8f9fa; padding: 15px; border-radius: 6px; margin-top: 15px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                  <span style="color: #666;">Subtotal</span>
+                  <span id="subtotal">₱0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 18px; border-top: 1px solid #ddd; padding-top: 10px; color: #667eea;">
+                  <span>Total</span>
+                  <span id="totalPrice">₱0</span>
+                </div>
+              </div>
+
+              <div style="background: #e7f3ff; border-left: 4px solid #667eea; padding: 12px; border-radius: 4px; margin-top: 15px; font-size: 12px; color: #004085;">
+                <i class="fas fa-info-circle"></i> Confirm your booking dates before proceeding
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 20px;">
+                <i class="fas fa-check-circle"></i> Confirm Booking
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let allEquipment = [];
+    let allBookings = [];
+    let selectedEquipment = null;
+
+    async function loadData() {
+      try {
+        const [equipRes, bookRes] = await Promise.all([
+          fetch('/api/equipment'),
+          fetch('/api/bookings')
+        ]);
+
+        if (!equipRes.ok || !bookRes.ok) throw new Error('Failed to fetch data');
+
+        allEquipment = await equipRes.json();
+        allBookings = await bookRes.json();
+
+        updateStats();
+        renderEquipment();
+        populateEquipmentSelect();
+        renderMyBookings();
+      } catch (err) {
+        console.error('Error loading data:', err);
+        showFormAlert('Failed to load data. Please refresh the page.', 'danger');
+      }
+    }
+
+    function updateStats() {
+      const active = allBookings.filter(b => b.status === 'active').length;
+      const available = allEquipment.filter(e => e.status === 'available').length;
+      document.getElementById('activeBookings').textContent = active;
+      document.getElementById('availableEquipment').textContent = available;
+    }
+
+    function renderEquipment() {
+      const grid = document.getElementById('equipmentGrid');
+      const available = allEquipment.filter(e => e.status === 'available');
+
+      if (available.length === 0) {
+        grid.innerHTML = '<div style="text-align: center; padding: 40px; grid-column: 1/-1; color: #999;"><i class="fas fa-inbox"></i> No equipment available</div>';
+        return;
+      }
+
+      grid.innerHTML = available.map(e => `
+        <div class="equipment-card" onclick="selectEquipment(${e.id}, '${e.name}', ${e.pricePerDay})">
+          <div class="equipment-image">
+            <i class="fas fa-tools"></i>
+          </div>
+          <div class="equipment-body">
+            <div class="equipment-name">${e.name}</div>
+            <div class="equipment-type">${e.type || 'Equipment'}</div>
+            <div class="equipment-price">₱${Number(e.pricePerDay || 0).toFixed(2)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectEquipment(id, name, price) {
+      selectedEquipment = { id, name, price };
+      document.getElementById('equipmentSelect').value = id;
+      document.getElementById('pricePerDay').textContent = '₱' + Number(price).toFixed(2);
+      document.querySelectorAll('.equipment-card').forEach(card => card.classList.remove('selected'));
+      event.target.closest('.equipment-card').classList.add('selected');
+      calculateTotal();
+    }
+
+    function populateEquipmentSelect() {
+      const select = document.getElementById('equipmentSelect');
+      const available = allEquipment.filter(e => e.status === 'available');
+      select.innerHTML = '<option value="">Select Equipment</option>' + available.map(e => 
+        `<option value="${e.id}" data-price="${e.pricePerDay}">${e.name} - ₱${Number(e.pricePerDay).toFixed(2)}/day</option>`
+      ).join('');
+    }
+
+    function renderMyBookings() {
+      const container = document.getElementById('myBookings');
+      const myBookings = allBookings.filter(b => b.status === 'active');
+
+      if (myBookings.length === 0) {
+        container.innerHTML = '<div style="text-align: center; padding: 40px; color: #999;"><i class="fas fa-inbox"></i> No active bookings</div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <table class="booking-table">
+          <thead>
+            <tr>
+              <th>Equipment</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${myBookings.map(b => `
+              <tr>
+                <td><strong>${b.equipmentName || 'N/A'}</strong></td>
+                <td>${b.startDate ? new Date(b.startDate).toLocaleDateString() : 'N/A'}</td>
+                <td>${b.endDate ? new Date(b.endDate).toLocaleDateString() : 'N/A'}</td>
+                <td><span class="badge-active"><i class="fas fa-check-circle"></i> Active</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function calculateTotal() {
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+      const pricePerDay = Number(document.getElementById('pricePerDay').textContent.replace('₱', ''));
+
+      if (startDate && endDate) {
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        const duration = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+
+        if (duration > 0) {
+          document.getElementById('durationDisplay').textContent = duration + ' day' + (duration > 1 ? 's' : '');
+          const total = duration * pricePerDay;
+          document.getElementById('subtotal').textContent = '₱' + total.toFixed(2);
+          document.getElementById('totalPrice').textContent = '₱' + total.toFixed(2);
+        }
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('equipmentSelect').addEventListener('change', function() {
+      const option = this.options[this.selectedIndex];
+      const price = option.dataset.price || 0;
+      document.getElementById('pricePerDay').textContent = '₱' + Number(price).toFixed(2);
+      calculateTotal();
+    });
+
+    document.getElementById('startDate').addEventListener('change', calculateTotal);
+    document.getElementById('endDate').addEventListener('change', calculateTotal);
+
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const equipmentId = document.getElementById('equipmentSelect').value;
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+
+      if (!equipmentId || !startDate || !endDate) {
+        showFormAlert('Please fill all required fields', 'danger');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/bookings', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            equipmentId: parseInt(equipmentId),
+            startDate,
+            endDate
+          })
+        });
+
+        if (res.ok) {
+          showFormAlert('Booking created successfully!', 'success');
+          document.getElementById('bookingForm').reset();
+          loadData();
+        } else {
+          showFormAlert('Failed to create booking', 'danger');
+        }
+      } catch (err) {
+        showFormAlert('Error: ' + err.message, 'danger');
+      }
+    });
+
+    function showFormAlert(message, type) {
+      const alertContainer = document.getElementById('formAlert');
+      alertContainer.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+          <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      `;
+      if (type === 'success') {
+        setTimeout(() => alertContainer.innerHTML = '', 3000);
+      }
+    }
+
+    // Initial load
+    loadData();
+
+    // Refresh every 20 seconds
+    setInterval(loadData, 20000);
+  </script>
+</body>
+</html>

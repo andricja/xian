@@ -1,0 +1,9 @@
+<footer class="mt-8 py-4 text-center text-gray-500 text-sm">
+  &copy; 2025 XianFire Framework — Built with ❤️ at Mindoro State University
+</footer>
+
+<!-- AdminLTE-like scripts -->
+<div id="adminlte-toast-container" aria-live="polite" aria-atomic="true"></div>
+<script src="/js/adminlte-like.js"></script>
+</body>
+</html>

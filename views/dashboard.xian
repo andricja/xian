@@ -1,0 +1,151 @@
+{{> head}}
+<body class="bg-gray-50 font-sans min-h-screen">
+  <div class="container mx-auto px-4 py-8">
+    <div class="flex">
+      <!-- Sidebar -->
+      <aside class="w-64 bg-gray-900 text-gray-100 rounded-lg p-4 mr-6 hidden md:block">
+        <div class="text-2xl font-bold mb-6">FERMS</div>
+        <nav class="space-y-2 text-sm">
+          <a href="/dashboard" class="flex items-center px-2 py-2 bg-gray-800 rounded">
+            <span class="ml-2">Dashboard</span>
+          </a>
+          <a href="/equipment" class="flex items-center px-2 py-2 rounded hover:bg-gray-800">Equipment Listing</a>
+          <a href="/rental-booking" class="flex items-center px-2 py-2 rounded hover:bg-gray-800">Rental Booking</a>
+          <a href="/monitoring" class="flex items-center px-2 py-2 rounded hover:bg-gray-800">Monitoring</a>
+          <a href="/reports" class="flex items-center px-2 py-2 rounded hover:bg-gray-800">Reports</a>
+          <a href="/settings" class="flex items-center px-2 py-2 rounded hover:bg-gray-800">Settings</a>
+        </nav>
+      </aside>
+
+      <main class="flex-1">
+        <header class="flex items-center justify-between mb-6">
+          <h1 class="text-2xl font-bold">FERMS Dashboard</h1>
+          <div>
+            <a href="/logout" class="text-red-600 font-medium">Logout</a>
+          </div>
+        </header>
+
+        <section id="stats" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <!-- cards populated by JS -->
+      <div class="bg-white rounded-lg shadow p-4">
+        <div class="text-sm text-gray-500">Total Equipment</div>
+        <div id="totalEquipment" class="text-3xl font-bold">—</div>
+      </div>
+      <div class="bg-white rounded-lg shadow p-4">
+        <div class="text-sm text-gray-500">Available</div>
+        <div id="available" class="text-3xl font-bold text-green-600">—</div>
+      </div>
+      <div class="bg-white rounded-lg shadow p-4">
+        <div class="text-sm text-gray-500">Rented</div>
+        <div id="rented" class="text-3xl font-bold text-yellow-600">—</div>
+      </div>
+      <div class="bg-white rounded-lg shadow p-4">
+        <div class="text-sm text-gray-500">Maintenance Due</div>
+        <div id="maintenanceDue" class="text-3xl font-bold text-red-600">—</div>
+      </div>
+    </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Main content: featured equipment and booking -->
+          <div class="lg:col-span-2 bg-white rounded-lg shadow p-6">
+            <h2 class="font-semibold mb-4">Featured Equipment</h2>
+            <div id="equipmentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="text-gray-500">Loading equipment…</div>
+            </div>
+            
+            <h3 class="mt-6 font-semibold">Recently Added</h3>
+            <div id="recentList" class="space-y-3 mt-3 text-sm text-gray-700">
+            </div>
+          </div>
+
+          <!-- Sidebar widgets -->
+          <aside class="bg-white rounded-lg shadow p-6">
+            <h2 class="font-semibold mb-4">Rental Booking</h2>
+            <form class="space-y-3 text-sm">
+              <select class="w-full p-2 border rounded" id="selectEquipment"><option>Loading…</option></select>
+              <input type="date" id="rstart" class="w-full p-2 border rounded" />
+              <input type="date" id="rend" class="w-full p-2 border rounded" />
+              <button type="button" class="w-full bg-blue-600 text-white p-2 rounded">Book Equipment</button>
+            </form>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <footer class="mt-8 text-sm text-gray-500">FERMS — Farm Equipment Rental & Monitoring System</footer>
+  </div>
+
+  <script>
+    async function fetchStats() {
+      try {
+        const res = await fetch('/api/dashboard/stats');
+        if (!res.ok) return document.getElementById('bookingsList').innerText = 'Unable to load data.';
+        const data = await res.json();
+        document.getElementById('totalEquipment').innerText = data.totalEquipment ?? 0;
+        document.getElementById('available').innerText = data.available ?? 0;
+        document.getElementById('rented').innerText = data.rented ?? 0;
+        document.getElementById('maintenanceDue').innerText = data.maintenanceDue ?? 0;
+
+        const list = document.getElementById('bookingsList');
+        list.innerHTML = '';
+        if (!data.upcomingBookings || data.upcomingBookings.length === 0) {
+          list.innerHTML = '<div class="text-gray-500">No upcoming bookings</div>';
+        } else {
+          data.upcomingBookings.forEach(b => {
+            const start = b.startDate ? new Date(b.startDate).toLocaleDateString() : '-';
+            const end = b.endDate ? new Date(b.endDate).toLocaleDateString() : '-';
+            const node = document.createElement('div');
+            node.className = 'p-3 border rounded hover:bg-gray-50';
+            node.innerHTML = `<div class="font-medium">${b.renterName || 'Unnamed'}</div>
+                              <div class="text-xs text-gray-500">Equipment ID: ${b.equipmentId} • ${start} → ${end}</div>
+                              <div class="text-xs text-gray-600 mt-1">Status: ${b.status}</div>`;
+            list.appendChild(node);
+          });
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById('bookingsList').innerText = 'Error loading data.';
+      }
+    }
+
+  fetchStats();
+  // load equipment and populate grid and booking select
+    async function loadEquipment(){
+      try{
+        const res = await fetch('/api/equipment');
+        if(!res.ok) return;
+        const data = await res.json();
+        const grid = document.getElementById('equipmentGrid');
+        const recent = document.getElementById('recentList');
+        const select = document.getElementById('selectEquipment');
+        grid.innerHTML = '';
+        recent.innerHTML = '';
+        select.innerHTML = '';
+        data.forEach(e=>{
+          const card = document.createElement('div');
+          card.className = 'bg-white border rounded p-3';
+          const img = e.imageUrl ? `<img src="${e.imageUrl}" alt="${e.name}" class="w-full h-32 object-cover rounded mb-2">` : `<div class="w-full h-32 bg-gray-100 rounded mb-2 flex items-center justify-center text-gray-400">No Image</div>`;
+          card.innerHTML = `${img}<div class="font-medium">${e.name}</div><div class="text-xs text-gray-500">${e.type||''} • ${e.location||''}</div><div class="mt-2 font-semibold">₱${Number(e.pricePerDay||0).toFixed(2)}</div>`;
+          grid.appendChild(card);
+
+          // recent list
+          const r = document.createElement('div');
+          r.className = 'p-3 border rounded';
+          r.innerHTML = `<div class="font-medium">${e.name}</div><div class="text-xs text-gray-500">${e.type||''} • ${e.location||''}</div>`;
+          recent.appendChild(r);
+
+          // select option
+          const opt = document.createElement('option');
+          opt.value = e.id;
+          opt.text = `${e.name} - ₱${Number(e.pricePerDay||0).toFixed(2)}`;
+          select.appendChild(opt);
+        });
+      }catch(err){console.error(err)}
+    }
+    loadEquipment();
+    // Poll stats and equipment every 5 seconds so dashboard reflects new items and counts
+    setInterval(fetchStats, 5000);
+    setInterval(loadEquipment, 5000);
+  </script>
+
+<%- include('partials/footer') %>
